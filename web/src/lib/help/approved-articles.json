@@ -5446,6 +5446,9 @@
       "title": "Guide to every part of Ansvisor",
       "route": "/dashboard/guide",
       "keywords": [
+        "team settings",
+        "for your team",
+        "menu access by role",
         "do it together",
         "step by step on the page",
         "show me where to click",
@@ -5476,7 +5479,7 @@
         "how does Ansvisor work"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2027-01-02",
       "sections": [
         {
           "heading": null,
@@ -5496,7 +5499,11 @@
         },
         {
           "heading": "Set up what we recommend",
-          "text": "**Recommended setup** comes first for admins and managers. Each line says what you gain and has one button:\n\n- the AI Traffic code on your site\n- Google Search Console and Google Analytics\n- your product catalog, for online stores\n- your teammates, invited by an admin\n- your Google Search keywords\n- your content rules, such as words to avoid\n- your first site audit\n- your CMS, such as WordPress or Webflow\n- your AI bot logs\n- your alerts, by e-mail or in Slack\n\nWhat you've already done is ticked, from your brand's own data: the AI Traffic code after the first visit from AI, the bot logs after the first request. Do them in any order. AI bot logs aren't on the Starter plan or in the trial."
+          "text": "**Recommended setup** comes first for admins and managers. Each line says what you gain and has one button:\n\n- the AI Traffic code on your site\n- Google Search Console and Google Analytics\n- your product catalog, for online stores\n- your Google Search keywords\n- your content rules, such as words to avoid\n- your first site audit\n- your CMS, such as WordPress or Webflow\n- your AI bot logs\n- your alerts, by e-mail or in Slack\n\nWhat you've already done is ticked, from your brand's own data: the AI Traffic code after the first visit from AI, the bot logs after the first request. Do them in any order. AI bot logs aren't on the Starter plan or in the trial."
+        },
+        {
+          "heading": "For your team",
+          "text": "Under it, admins have **For your team**: settings that make working together easier. All are optional.\n\n- invite teammates and pick each one's role\n- set which menu sections each role sees\n- choose the brands each person sees, on plans with more than one brand\n- connect Slack\n- choose your own e-mail notifications\n- choose what Chat asks about first and what it never does\n- turn on two-factor sign-in for your account\n\nAgency plans also have your own roles. Enterprise adds those, company sign-in (SSO) and limits by IP address. What your plan doesn't include isn't listed, and what is already set is ticked."
         },
         {
           "heading": "Ask or read more",
@@ -5581,6 +5588,10 @@
         {
           "heading": "How steps are ticked",
           "text": "A step is ticked once your brand's data shows it, wherever and by whomever on your team it was done. **Content** needs a page improved, a new page written and one FAQ. **Connect** needs Search Console, Google Analytics, the AI traffic code and, for a store, the product catalog. **Tracked** and **Overview** are ticked once you have been through their cards."
+        },
+        {
+          "heading": "When every step is done",
+          "text": "The bar shows **Finish**. Admins also get **Settings for your team** beside it: a short, optional list in the **Guide**, from inviting teammates to menu access and Slack. It stays there after the bar is gone."
         },
         {
           "heading": "Who sees it",

@@ -28,9 +28,8 @@ vi.mock('@/components/chat/panel/chat-panel-context', () => ({
 vi.mock('@/components/settings/settings-nav', () => ({ useSettingsNav: () => [] }));
 const who = vi.hoisted(() => ({ role: 'admin', canManage: true, canAdmin: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => who }));
-vi.mock('@/components/providers/plan-provider', () => ({
-  usePlanContext: () => ({ isCloud: true, noCardTrial: true, trialCardSaved: false }),
-}));
+const plan = vi.hoisted(() => ({ isCloud: true, noCardTrial: true, trialCardSaved: false }));
+vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => plan }));
 vi.mock('@/components/providers/upgrade-gate', () => ({
   useUpgradeGate: () => ({ isLocked: false }),
 }));
@@ -63,10 +62,12 @@ let root: Root;
 
 beforeEach(() => {
   vi.useFakeTimers();
+  plan.noCardTrial = true;
   nav.push.mockReset();
   mark.mockReset().mockResolvedValue({ ok: true });
   reads.getFirstWeek.mockReset().mockResolvedValue(NOTHING);
   who.canManage = true;
+  who.canAdmin = true;
   setWeek('b1', { off: false, step: null, stop: 0, quiet: false, marked: [] });
   setWeek(MINE, { marked: [] });
   useBrandStore.setState({
@@ -157,6 +158,40 @@ describe('FirstWeek', () => {
     await show('/dashboard/insights');
     expect(ticked()).toEqual(['suggestions', 'keywords', 'audit']);
     expect(current()).toBe('tracked');
+  });
+
+  it('offers an admin the team’s settings once every step is done, beside Finish', async () => {
+    plan.noCardTrial = false;
+    reads.getFirstWeek.mockResolvedValue({
+      tracked: 50,
+      goal: 50,
+      keywords: true,
+      explored: true,
+      optimized: true,
+      created: true,
+      faq: true,
+      audited: true,
+      gsc: true,
+      ga: true,
+      visits: true,
+      catalog: true,
+      team: true,
+      marked: ['tracked', 'overview', 'plan'],
+    });
+    await show('/dashboard/insights');
+    expect(find('Settings for your team')).toBeUndefined();
+    setWeek('mine', { marked: ['chat', 'menu'] });
+    await wait();
+    expect(ticked()).toHaveLength(12);
+    expect(find('Finish')).toBeDefined();
+    await press('Settings for your team');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/guide?area=team');
+    // It stays until Finish.
+    expect(bar()).not.toBeNull();
+    who.canAdmin = false;
+    await show('/dashboard/content');
+    expect(find('Finish')).toBeDefined();
+    expect(find('Settings for your team')).toBeUndefined();
   });
 
   it('lights one real button at a time, and pressing it goes on', async () => {

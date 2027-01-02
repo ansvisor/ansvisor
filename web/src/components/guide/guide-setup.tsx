@@ -6,30 +6,35 @@ import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getGuideSetup } from '@/lib/actions/guide-setup';
-import type { GuideSetupState, GuideSetupStep } from '@/lib/guide-setup';
+import type { GuideListState, GuideListStep } from '@/lib/guide-setup';
 import { cn } from '@/lib/utils';
 
 /**
- * The Guide's "Recommended setup": each step with what it gains and one
- * button. The steps show at once; which are done is read after, in the
- * tick's own place, so nothing moves.
+ * A list of the Guide to set up ("Recommended setup", "For your team"): each
+ * step with what it gains and one button. The steps show at once; which are
+ * done is read after, in the tick's own place, so nothing moves.
  */
-export function GuideSetup({
+export function GuideSetup<Key extends string>({
   brandId,
   steps,
+  progress,
+  read: readState,
   lockedLabel,
 }: {
   brandId: string;
-  steps: GuideSetupStep[];
+  steps: GuideListStep<Key>[];
+  /** How many are done: a full key of the messages. */
+  progress: string;
+  /** Which are done: a server action, the same one each time. */
+  read: (brandId: string) => Promise<GuideListState<Key> | null>;
   lockedLabel: string;
 }) {
   const tAll = useTranslations();
   const t = useTranslations('guide.setup');
-  const [read, setRead] = useState<{ brandId: string; state: GuideSetupState } | null>(null);
+  const [read, setRead] = useState<{ brandId: string; state: GuideListState<Key> } | null>(null);
   useEffect(() => {
     let left = false;
-    getGuideSetup(brandId)
+    readState(brandId)
       .then((state) => {
         if (!left && state) setRead({ brandId, state });
       })
@@ -37,11 +42,11 @@ export function GuideSetup({
     return () => {
       left = true;
     };
-  }, [brandId]);
+  }, [brandId, readState]);
 
   const state = read?.brandId === brandId ? read.state : null;
-  const isDone = (step: GuideSetupStep) => state?.done.includes(step.key) ?? false;
-  const isLocked = (step: GuideSetupStep) =>
+  const isDone = (step: GuideListStep<Key>) => state?.done.includes(step.key) ?? false;
+  const isLocked = (step: GuideListStep<Key>) =>
     !isDone(step) && (state?.locked.includes(step.key) ?? false);
   const counted = steps.filter((step) => !isLocked(step));
 
@@ -52,7 +57,7 @@ export function GuideSetup({
         aria-live="polite"
         data-slot="guide-setup-progress"
       >
-        {state && t('progress', { done: counted.filter(isDone).length, total: counted.length })}
+        {state && tAll(progress, { done: counted.filter(isDone).length, total: counted.length })}
       </p>
       <ul className="mt-2 divide-y border-t" data-slot="guide-setup">
         {steps.map((step) => {
@@ -71,7 +76,7 @@ export function GuideSetup({
               </span>
               <div className="min-w-0 flex-1 text-sm">
                 <p className="font-medium">{tAll(step.label)}</p>
-                <p className="text-muted-foreground">{t(`steps.${step.key}.gain`)}</p>
+                <p className="text-muted-foreground">{tAll(step.gain)}</p>
               </div>
               {done ? (
                 <Link

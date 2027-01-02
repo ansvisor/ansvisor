@@ -56,6 +56,10 @@ Both are yours alone: a teammate's doesn't tick them, and once done in a browser
 
 A step is ticked once your brand's data shows it, wherever and by whomever on your team it was done. **Content** needs a page improved, a new page written and one FAQ. **Connect** needs Search Console, Google Analytics, the AI traffic code and, for a store, the product catalog. **Tracked** and **Overview** are ticked once you have been through their cards.
 
+## When every step is done
+
+The bar shows **Finish**. Admins also get **Settings for your team** beside it: a short, optional list in the **Guide**, from inviting teammates to menu access and Slack. It stays there after the bar is gone.
+
 ## Who sees it
 
 Admins and Managers see the bar. It stays away while you add another brand. **Plan** and **Team** are for Admins. Seven days after the brand was added, the bar goes away by itself.

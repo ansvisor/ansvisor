@@ -27,6 +27,7 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { markFirstWeekStep } from '@/lib/actions/first-week';
 import { track } from '@/lib/analytics';
+import { GUIDE_AREA_EVENT, GUIDE_TEAM_HREF } from '@/lib/guide-setup';
 import { useWalk } from '@/lib/guide-walk';
 import {
   OPEN_KEYWORDS_EVENT,
@@ -244,6 +245,13 @@ function Week({ brandId }: { brandId: string }) {
     setWeek(brandId, { off: true });
   };
 
+  const openTeam = () => {
+    track('first_week', { step: 'end', how: 'team' });
+    router.push(GUIDE_TEAM_HREF);
+    // The Guide reads its address once: one already open is told.
+    window.dispatchEvent(new CustomEvent(GUIDE_AREA_EVENT, { detail: 'team' }));
+  };
+
   const shownStep = allDone ? null : step;
   const { bar, widths, under } = useUnderMore(steps, shownStep);
 
@@ -357,6 +365,17 @@ function Week({ brandId }: { brandId: string }) {
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums @2xl:hidden">
             {steps.indexOf(step) + 1} / {steps.length}
           </span>
+        )}
+        {allDone && canAdmin && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            data-action="first-week.team"
+            onClick={openTeam}
+          >
+            {t('team')}
+          </Button>
         )}
         <Button size="sm" className="shrink-0" onClick={() => (allDone ? hide('finish') : goOn())}>
           {allDone ? t('finish') : onPage ? t('next') : t('continue')}

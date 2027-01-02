@@ -35861,6 +35861,7 @@
       "mcp": "Wie nutzen Sie Ansvisor in ChatGPT oder Claude?",
       "settings": "Wer sieht was, und was ist verbunden?",
       "setup": "Was sollten Sie verbinden und ausfüllen, um das Beste aus Ansvisor herauszuholen?",
+      "team": "Einstellungen, die die Zusammenarbeit erleichtern. Alle sind optional.",
       "influencers": "Mit wem sollten Sie zusammenarbeiten?"
     },
     "rows": {
@@ -36033,7 +36034,9 @@
         "add": "Hinzufügen",
         "invite": "Einladen",
         "run": "Starten",
-        "choose": "Auswählen"
+        "choose": "Auswählen",
+        "set": "Festlegen",
+        "turnOn": "Einschalten"
       },
       "steps": {
         "snippet": {
@@ -36051,10 +36054,6 @@
         "feed": {
           "title": "Produktkatalog hinzufügen",
           "gain": "Shopping-Prompts entstehen aus Ihren eigenen Kategorien und Produkten."
-        },
-        "team": {
-          "title": "Teammitglieder einladen",
-          "gain": "Wer schreibt, veröffentlicht und berichtet, sieht dieselben Daten. Sie wählen die Rolle jeder Person."
         },
         "keywords": {
           "title": "Ihre Google-Keywords hinzufügen",
@@ -36079,6 +36078,52 @@
         "alerts": {
           "title": "Benachrichtigungen auswählen",
           "gain": "Erfahren Sie per E-Mail oder in Slack von großen Änderungen."
+        }
+      }
+    },
+    "team": {
+      "title": "Für Ihr Team",
+      "progress": "{done} von {total} erledigt",
+      "steps": {
+        "invite": {
+          "title": "Teammitglieder einladen",
+          "gain": "Adresse eingeben und Rolle wählen: wer bearbeitet, wer nur ansieht."
+        },
+        "menu": {
+          "title": "Menüzugriff nach Rolle festlegen",
+          "gain": "Jede Rolle sieht nur die Bereiche, die sie braucht."
+        },
+        "roles": {
+          "title": "Eigene Rollen erstellen",
+          "gain": "Stellen Sie eine Rolle aus einzelnen Rechten zusammen, wenn die fertigen nicht passen."
+        },
+        "brands": {
+          "title": "Markenzugriff auswählen",
+          "gain": "Jede Person sieht nur die Marken, an denen sie arbeitet."
+        },
+        "slack": {
+          "title": "Slack verbinden",
+          "gain": "Tägliche Zusammenfassungen und Hinweise kommen in Ihren Teamkanal."
+        },
+        "emails": {
+          "title": "E-Mail-Benachrichtigungen auswählen",
+          "gain": "Entscheiden Sie, welche Zusammenfassungen und Hinweise Sie erhalten."
+        },
+        "chat": {
+          "title": "Festlegen, was der Chat darf",
+          "gain": "Entscheiden Sie, wonach der Chat zuerst fragt und was er nie tut."
+        },
+        "twoFactor": {
+          "title": "Zwei-Faktor-Anmeldung einschalten",
+          "gain": "Mit Ihrem Passwort allein kommt niemand in Ihr Konto."
+        },
+        "sso": {
+          "title": "Anmeldung mit Firmenkonto (SSO) einrichten",
+          "gain": "Ihr Team meldet sich mit dem Firmenkonto an."
+        },
+        "ip": {
+          "title": "Anmeldung nach IP-Adresse einschränken",
+          "gain": "Ansvisor öffnet sich nur von den Adressen, die Sie erlauben."
         }
       }
     },
@@ -38995,7 +39040,8 @@
       "bad": "Kein Autor und kein Datum auf der Seite"
     },
     "more": "Mehr {count}",
-    "fine": "Passt so"
+    "fine": "Passt so",
+    "team": "Einstellungen für Ihr Team"
   },
   "onboardingGuide": {
     "progress": "{n} von {total}",
