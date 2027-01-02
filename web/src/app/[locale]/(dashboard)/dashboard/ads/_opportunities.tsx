@@ -325,7 +325,9 @@ export function AdsOpportunities({
   const leaderMark = (r: AdsOpportunity) =>
     r.leader === 'us'
       ? ownBrand
-      : r.leaderName && { name: r.leaderName, primaryDomain: r.leaderDomain ?? undefined };
+      : r.leaderName
+        ? { name: r.leaderName, primaryDomain: r.leaderDomain ?? undefined }
+        : null;
   const mostSearched = Math.max(0, ...page.rows.map((r) => r.volume ?? 0));
 
   if (page.rows.length === 0 && page.locked === 0) {
