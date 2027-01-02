@@ -145,8 +145,8 @@ export interface WeekStop {
   go?: true;
   /** The one button in it whose press goes on, or Enter in its field, when not any part of it. */
   pressOn?: string;
-  /** The step can be left here, unpressed: it counts as gone through. */
-  leave?: true;
+  /** Skip goes on at this stop, past those between. */
+  skipTo?: string;
   /** Next presses `pressOn`, under words of its own: fine as it is. */
   fine?: true;
   /** A box to fill in: Next waits for something in it. */
@@ -166,6 +166,7 @@ const TRACKED = '/dashboard/prompts/tracked';
 const AUDIT = '/dashboard/audit';
 const KEYWORDS_WINDOW = '[data-slot="keyword-import-dialog"]';
 
+const CHAT = '/dashboard/chat';
 const CHAT_PANEL = '#chat-side-panel';
 
 /** Asks Prompt Suggestions, already open, for its window of the person's own keywords. */
@@ -318,7 +319,7 @@ export const WEEK_PLACES: Readonly<
         target: `${CHAT_PANEL} [data-action="panel.suggestion"]`,
         press: true,
         beside: true,
-        leave: true,
+        skipTo: 'mode',
       },
       // Asking uses the plan's AI: pressed by the person alone.
       {
@@ -326,10 +327,20 @@ export const WEEK_PLACES: Readonly<
         target: `${CHAT_PANEL} [data-action="composer.send"]`,
         press: true,
         beside: true,
-        leave: true,
+        skipTo: 'mode',
       },
       // Under an answer that is finished.
       { key: 'answer', target: `${CHAT_PANEL} [data-action="answer.copy"]`, beside: true },
+      // Chat alone, with the person's chats, from the top of the menu; then back to the pages.
+      { key: 'mode', target: '[data-mode="chat"]', press: true, go: true, beside: true },
+      {
+        key: 'back',
+        target: '[data-mode="workspace"]',
+        press: true,
+        go: true,
+        beside: true,
+        under: true,
+      },
     ],
   },
   menu: {
@@ -382,9 +393,11 @@ export function onStepHome(step: FirstWeekStep, pathname: string): boolean {
   );
 }
 
-/** Or one under it that its stops go through: an audit's result. */
+/** Or one under it that its stops go through: an audit's result, Chat's own page. */
 export const onWeekPage = (step: FirstWeekStep, pathname: string): boolean =>
-  onStepHome(step, pathname) || (step === 'audit' && pathname.startsWith(`${AUDIT}/`));
+  onStepHome(step, pathname) ||
+  (step === 'audit' && pathname.startsWith(`${AUDIT}/`)) ||
+  (step === 'chat' && (pathname === CHAT || pathname.startsWith(`${CHAT}/`)));
 
 /**
  * Which steps go under "More": those past the bar's room, by their widths in

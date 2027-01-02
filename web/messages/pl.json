@@ -38937,6 +38937,14 @@
         "answer": {
           "title": "Twoja odpowiedź",
           "body": "Skopiuj ją lub przekaż tymi przyciskami. O to, co niejasne, zapytaj w tym samym czacie."
+        },
+        "mode": {
+          "title": "Albo pracuj tylko w czacie",
+          "body": "Kliknij tutaj, aby włączyć tryb czatu: wszystkie czaty i agenci na całej stronie."
+        },
+        "back": {
+          "title": "Wróć do swoich stron",
+          "body": "„{workspace}” przywraca Twoje strony i raporty. Przełączaj się tutaj, kiedy chcesz."
         }
       },
       "menu": {

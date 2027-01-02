@@ -38935,6 +38935,14 @@
         "answer": {
           "title": "Cevabınız hazır",
           "body": "Bu düğmelerle kopyalayın ya da paylaşın. Anlamadığınızı aynı sohbette sorabilirsiniz."
+        },
+        "mode": {
+          "title": "Ya da yalnızca sohbetle çalışın",
+          "body": "Chat moduna geçmek için buraya basın: tüm sohbetleriniz ve ajanlarınız tam sayfada."
+        },
+        "back": {
+          "title": "Sayfalarınıza dönün",
+          "body": "“{workspace}”, sayfalarınızı ve raporlarınızı geri getirir. İkisi arasında istediğiniz zaman buradan geçin."
         }
       },
       "menu": {

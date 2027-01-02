@@ -46,7 +46,7 @@ Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk impo
 
 ## Chat and Your menu
 
-**Chat** opens **Ask Ansvisor** beside the page. Press a ready question or write your own, send it, and read the answer. Sending a question uses a little of your plan's AI; **Skip** leaves the step without asking.
+**Chat** opens **Ask Ansvisor** beside the page. Press a ready question or write your own, send it, and read the answer. Sending a question uses a little of your plan's AI; **Skip** goes on without asking. Then the icon at the top of the left menu opens Chat mode, a full page with all your chats and agents, and the one beside it brings your pages back.
 
 **Your menu** opens the editing of the left menu. Press the eye beside a page to hide it, or drag the grip to move it, then press **Done**. Only your own menu changes. Happy with it? Press **It's fine as it is**.
 

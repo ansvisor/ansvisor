@@ -38947,6 +38947,14 @@
         "answer": {
           "title": "Ihre Antwort",
           "body": "Mit diesen Schaltflächen kopieren Sie sie oder geben sie weiter. Unklares fragen Sie im selben Chat nach."
+        },
+        "mode": {
+          "title": "Oder arbeiten Sie nur im Chat",
+          "body": "Klicken Sie hier für den Chat-Modus: alle Ihre Chats und Agenten auf einer ganzen Seite."
+        },
+        "back": {
+          "title": "Zurück zu Ihren Seiten",
+          "body": "„{workspace}“ bringt Ihre Seiten und Berichte zurück. Wechseln Sie hier jederzeit zwischen beiden."
         }
       },
       "menu": {

@@ -38941,6 +38941,14 @@
         "answer": {
           "title": "Su respuesta",
           "body": "Cópiela o compártala con estos botones. Lo que no entienda, pregúntelo en el mismo chat."
+        },
+        "mode": {
+          "title": "O trabaje solo en el chat",
+          "body": "Pulse aquí para el modo Chat: todos sus chats y agentes en una página completa."
+        },
+        "back": {
+          "title": "Vuelva a sus páginas",
+          "body": "«{workspace}» le devuelve sus páginas e informes. Cambie aquí entre ambos cuando quiera."
         }
       },
       "menu": {

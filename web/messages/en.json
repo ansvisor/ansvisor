@@ -38920,6 +38920,14 @@
         "answer": {
           "title": "Your answer",
           "body": "Copy it or pass it on with these buttons. Ask about what you don’t understand, in the same chat."
+        },
+        "mode": {
+          "title": "Or work in Chat alone",
+          "body": "Press here for Chat mode: all your chats and agents on one full page."
+        },
+        "back": {
+          "title": "Back to your pages",
+          "body": "“{workspace}” brings your pages and reports back. Switch between the two here any time."
         }
       },
       "menu": {

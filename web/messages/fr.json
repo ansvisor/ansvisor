@@ -38947,6 +38947,14 @@
         "answer": {
           "title": "Votre réponse",
           "body": "Copiez-la ou transmettez-la avec ces boutons. Demandez dans le même chat ce qui n’est pas clair."
+        },
+        "mode": {
+          "title": "Ou travaillez uniquement dans le chat",
+          "body": "Cliquez ici pour le mode Chat : tous vos chats et agents sur une page entière."
+        },
+        "back": {
+          "title": "Revenez à vos pages",
+          "body": "« {workspace} » vous ramène à vos pages et rapports. Passez de l’un à l’autre ici à tout moment."
         }
       },
       "menu": {

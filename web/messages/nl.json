@@ -38943,6 +38943,14 @@
         "answer": {
           "title": "Uw antwoord",
           "body": "Kopieer of deel het met deze knoppen. Is iets onduidelijk, vraag het dan in dezelfde chat."
+        },
+        "mode": {
+          "title": "Of werk alleen in de chat",
+          "body": "Klik hier voor de chatmodus: al uw chats en agents op een volledige pagina."
+        },
+        "back": {
+          "title": "Terug naar uw pagina’s",
+          "body": "‘{workspace}’ brengt uw pagina’s en rapporten terug. Wissel hier wanneer u wilt."
         }
       },
       "menu": {

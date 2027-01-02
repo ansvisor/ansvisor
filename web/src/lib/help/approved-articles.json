@@ -5576,7 +5576,7 @@
         },
         {
           "heading": "Chat and Your menu",
-          "text": "**Chat** opens **Ask Ansvisor** beside the page. Press a ready question or write your own, send it, and read the answer. Sending a question uses a little of your plan's AI; **Skip** leaves the step without asking.\n\n**Your menu** opens the editing of the left menu. Press the eye beside a page to hide it, or drag the grip to move it, then press **Done**. Only your own menu changes. Happy with it? Press **It's fine as it is**.\n\nBoth are yours alone: a teammate's doesn't tick them, and once done in a browser they stay ticked there for your other brands."
+          "text": "**Chat** opens **Ask Ansvisor** beside the page. Press a ready question or write your own, send it, and read the answer. Sending a question uses a little of your plan's AI; **Skip** goes on without asking. Then the icon at the top of the left menu opens Chat mode, a full page with all your chats and agents, and the one beside it brings your pages back.\n\n**Your menu** opens the editing of the left menu. Press the eye beside a page to hide it, or drag the grip to move it, then press **Done**. Only your own menu changes. Happy with it? Press **It's fine as it is**.\n\nBoth are yours alone: a teammate's doesn't tick them, and once done in a browser they stay ticked there for your other brands."
         },
         {
           "heading": "How steps are ticked",

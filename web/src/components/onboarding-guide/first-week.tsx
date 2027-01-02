@@ -542,6 +542,7 @@ function Coach({
         invite: tSettings('team_inviteMember'),
         ask: tPanel('askChat'),
         finish: tNav('arrange.done'),
+        workspace: tNav('modeWorkspace'),
       }),
     [t, tTabs, tContent, tAudit, tFrom, tNav, tSettings, tPanel, step, more],
   );
@@ -595,10 +596,11 @@ function Coach({
       onBack={() => back !== null && onBack(back)}
       // Left out where nothing would come after it: the card would only go away.
       other={
-        stop.leave
+        stop.skipTo
           ? {
               label: t('skipStop'),
-              onClick: () => onPast(stops.length - 1, 'skip'),
+              onClick: () =>
+                onPast(stops.findIndex((each) => each.key === stop.skipTo) - 1, 'skip'),
             }
           : stop.press && !stop.go && !stop.fine && (last || found.ahead)
             ? { label: t('skipStop'), onClick: () => onPast(lit, 'skip') }

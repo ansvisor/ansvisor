@@ -113,6 +113,10 @@ describe('the first week', () => {
     expect(onWeekPage('audit', '/dashboard/audit/a1')).toBe(true);
     expect(onStepHome('audit', '/dashboard/audit/a1')).toBe(false);
     expect(onWeekPage('audit', '/dashboard/audits')).toBe(false);
+    // Chat's own page too.
+    expect(onWeekPage('chat', '/dashboard/chat')).toBe(true);
+    expect(onStepHome('chat', '/dashboard/chat')).toBe(false);
+    expect(onWeekPage('chat', '/dashboard/chats')).toBe(false);
     // The team's page has another address with the new Chat on.
     expect(onWeekPage('team', '/dashboard/settings/roles-access')).toBe(true);
     expect(onWeekPage('plan', '/dashboard/settings/roles-access')).toBe(false);

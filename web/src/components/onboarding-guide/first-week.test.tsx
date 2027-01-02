@@ -419,7 +419,7 @@ describe('FirstWeek', () => {
     openWeekStep('b1', 'chat');
     await show(
       TRACKED,
-      `<button data-action="panel.open" aria-pressed="false">Ask</button>
+      `<a data-mode="chat">Chat</a><button data-action="panel.open" aria-pressed="false">Ask</button>
        <aside id="chat-side-panel" hidden></aside>`,
     );
     expect(card()!.textContent).toContain('Ask anything here');
@@ -447,6 +447,13 @@ describe('FirstWeek', () => {
     panel.innerHTML = '<button data-action="answer.copy">Copy</button>';
     await wait();
     expect(card()!.textContent).toContain('Your answer');
+    await press('Next');
+    await wait();
+    // Then Chat on a page of its own, from the top of the menu, and back.
+    expect(card()!.textContent).toContain('Or work in Chat alone');
+    await press('Next');
+    await show('/dashboard/chat', '<a data-mode="workspace">Workspace</a>');
+    expect(card()!.textContent).toContain('“Workspace” brings your pages');
     await press('Got it');
     expect(mark).not.toHaveBeenCalled();
     expect(bar()!.querySelector('[data-week-step="chat"]')!.hasAttribute('data-done')).toBe(true);
@@ -457,14 +464,19 @@ describe('FirstWeek', () => {
     expect(bar()!.querySelector('[data-week-step="chat"]')!.hasAttribute('data-done')).toBe(true);
   });
 
-  it('lets someone skip asking Chat', async () => {
+  it('still shows Chat’s own page to someone who skips asking', async () => {
     openWeekStep('b1', 'chat');
     await show(
       TRACKED,
-      '<aside id="chat-side-panel"><button data-action="panel.suggestion">Why?</button></aside>',
+      '<a data-mode="chat">Chat</a><aside id="chat-side-panel"><button data-action="panel.suggestion">Why?</button></aside>',
     );
     await wait(3_500);
     await press('Skip');
+    await wait();
+    expect(card()!.textContent).toContain('Or work in Chat alone');
+    await press('Next');
+    await show('/dashboard/chat', '<a data-mode="workspace">Workspace</a>');
+    await press('Got it');
     expect(bar()!.querySelector('[data-week-step="chat"]')!.hasAttribute('data-done')).toBe(true);
     expect(bar()!.querySelector('[aria-current="step"]')!.textContent).toContain('Your menu');
   });

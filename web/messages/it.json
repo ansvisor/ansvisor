@@ -38943,6 +38943,14 @@
         "answer": {
           "title": "La tua risposta",
           "body": "Copiala o condividila con questi pulsanti. Se qualcosa non è chiaro, chiedilo nella stessa chat."
+        },
+        "mode": {
+          "title": "Oppure lavora solo in chat",
+          "body": "Premi qui per la modalità Chat: tutte le tue chat e i tuoi agenti a pagina intera."
+        },
+        "back": {
+          "title": "Torna alle tue pagine",
+          "body": "“{workspace}” riporta le tue pagine e i tuoi report. Passa dall’una all’altra da qui quando vuoi."
         }
       },
       "menu": {
