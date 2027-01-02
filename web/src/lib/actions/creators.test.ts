@@ -61,7 +61,10 @@ vi.mock('@/lib/creators/youtube-channels', () => ({
   videoChannels: async () => ({ videos: new Map(), waiting: 0 }),
 }));
 
-const { joinCreator, setCreatorFollowed, updateCreator } = await import('./creators');
+const cached = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/visibility-cache', () => ({ cachedVisibilityRead: cached }));
+
+const { getCreators, joinCreator, setCreatorFollowed, updateCreator } = await import('./creators');
 
 const jane = { key: 'x:jane', label: 'Jane', url: 'https://x.com/jane' };
 const forum = {
@@ -75,6 +78,46 @@ beforeEach(() => {
   db.brands = [{ id: BRAND, organization_id: 'org-1', is_demo: false }];
   db.rows = [];
   db.writable.mockReset().mockResolvedValue(undefined);
+});
+
+describe('opening the page', () => {
+  it('keeps the two slow counts, and counts anew once the people change', async () => {
+    cached.mockImplementation(({ compute }) => compute());
+    const url = (id: number, name: string) => ({
+      id,
+      url: `https://x.com/${name}/status/10${id}`,
+      title: null,
+      answers: 4,
+      previous: 0,
+      week: 1,
+      week_before: 1,
+      ranked: 4,
+      models: ['chatgpt'],
+    });
+    const open = async (rows: unknown[]) => {
+      cached.mockClear();
+      db.rpc.mockImplementation(async (name: string) => ({
+        data:
+          name === 'citation_creator_urls'
+            ? rows
+            : { 'x:@jane': { answers: 4, named: 1, prompts: 2, models: [], rivals: {} } },
+        error: null,
+      }));
+      const page = await getCreators(BRAND);
+      const reads = cached.mock.calls.map(([options]) => options);
+      expect(reads.map((r) => [r.read, r.brandId])).toEqual([
+        ['creatorUrls', BRAND],
+        ['creatorStats', BRAND],
+      ]);
+      // Nobody yet may be a brand whose first answers are on their way.
+      expect(reads[0].storable([])).toBe(false);
+      return { page, key: JSON.stringify(reads[1].key) };
+    };
+    const one = await open([url(1, 'jane')]);
+    expect(one.page.creators).toMatchObject([{ key: 'x:@jane', answers: 4, named: 1 }]);
+    const two = await open([url(1, 'jane'), url(2, 'joe')]);
+    expect(two.key).not.toBe(one.key);
+  });
 });
 
 describe('following a creator', () => {
