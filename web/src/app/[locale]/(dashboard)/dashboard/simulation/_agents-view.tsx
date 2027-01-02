@@ -12,7 +12,6 @@ import type { AgentResults } from '@/lib/simulation/agent-results';
 import type { AgentRun, AgentSetup } from '@/lib/simulation/agents';
 import { isUsedUp } from '@/lib/simulation/allowance';
 import { NO_ANSWER } from '@/lib/api-failure';
-import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AgentResultsView } from './_agents-results';
 import { AgentRunCard } from './_agents-run-card';
@@ -175,7 +174,7 @@ export function AgentsView({
           ))}
         </nav>
       )}
-      <div className={cn('space-y-4', shown && open === 'setup' && 'max-w-3xl')}>
+      <div className="space-y-4">
         {!shown ? (
           <PageLoading />
         ) : failed ? (

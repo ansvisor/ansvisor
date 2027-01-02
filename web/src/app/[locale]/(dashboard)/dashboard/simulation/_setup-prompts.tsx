@@ -270,7 +270,7 @@ export function PromptStep({
         </p>
       )}
       {listed.length ? (
-        <ul className="divide-y">
+        <ul className="@container divide-y">
           {groups.slice(0, rows).map((of) => {
             const [p] = of;
             const own = several.has(p.promptId);
@@ -325,8 +325,9 @@ export function PromptStep({
               <li key={p.promptId}>
                 <label className="flex cursor-pointer items-start gap-3 py-2.5">
                   {box(p)}
-                  <span className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                    <span className="min-w-0 flex-[1_1_14rem]">
+                  {/* A wide list says how it stands in a column of its own. */}
+                  <span className="grid min-w-0 flex-1 items-start gap-x-3 @md:grid-cols-[minmax(0,1fr)_auto] @3xl:grid-cols-[minmax(0,1fr)_15rem_11rem]">
+                    <span className="min-w-0">
                       <span className="block break-words">
                         <bdi>{p.text}</bdi>
                       </span>
@@ -336,9 +337,15 @@ export function PromptStep({
                           {nameOf(p.region)}
                         </span>
                       )}
+                    </span>
+                    <span className="min-w-0 @md:col-start-1 @3xl:col-start-2">
                       <State prompt={p} platforms={platforms} />
                     </span>
-                    {topic}
+                    {topic && (
+                      <span className="mt-1 flex min-w-0 @md:col-start-2 @md:row-start-1 @md:mt-0 @md:max-w-44 @md:justify-end @3xl:col-start-3">
+                        {topic}
+                      </span>
+                    )}
                   </span>
                 </label>
               </li>

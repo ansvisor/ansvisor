@@ -364,7 +364,7 @@ export function SetupForm({
             />
           )}
           {step === 'platforms' && (
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
               {orderPlatforms(setup.platforms).map((id) => (
                 <Choice
                   key={id}

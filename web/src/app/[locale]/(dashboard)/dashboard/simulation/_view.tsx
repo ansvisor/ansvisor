@@ -28,7 +28,6 @@ import {
   type SimulationRun,
 } from '@/lib/simulation/setup';
 import { NO_ANSWER } from '@/lib/api-failure';
-import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { isClosed, needsPlan } from '@/lib/simulation/access';
 import { isUsedUp } from '@/lib/simulation/allowance';
@@ -264,7 +263,7 @@ export function SimulationView({
           }}
         />
       )}
-      <div className={cn('space-y-4', shown && tab === 'setup' && 'max-w-3xl')}>
+      <div className="space-y-4">
         {!shown ? (
           <PageLoading />
         ) : failed ? (
