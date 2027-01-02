@@ -35,6 +35,8 @@ import { videoChannels } from '@/lib/creators/youtube-channels';
 import { isCloud } from '@/config/plans';
 import { choiceFor, choicesFromRows } from '@/lib/notification-preferences';
 import { assertWritable } from '@/lib/subscription-guard';
+import { dbClient } from '@/lib/supabase/scoped';
+import { cachedVisibilityRead } from '@/lib/visibility-cache';
 
 /**
  * Influencers (00838): the people and communities AI answers cite, read from
@@ -275,7 +277,24 @@ export async function getCreators(brandId: string): Promise<CreatorsPage> {
   const day = await lastDay(supabase, id);
   const from = shiftDay(day, 1 - WINDOW_DAYS);
   const [rows, stored, names, monday] = await Promise.all([
-    citedRows(supabase, id, CREATOR_DOMAINS, from, shiftDay(from, -WINDOW_DAYS), day),
+    // The two counts go through the answers of 60 days, which move once a
+    // night: kept until they do, like the Visibility pages' (its module says
+    // how the brand's access is checked first).
+    cachedVisibilityRead({
+      read: 'creatorUrls',
+      brandId: id,
+      key: [CREATOR_DOMAINS, day],
+      compute: async () =>
+        citedRows(
+          (await dbClient()) as Client,
+          id,
+          CREATOR_DOMAINS,
+          from,
+          shiftDay(from, -WINDOW_DAYS),
+          day,
+        ),
+      storable: (read) => read.length > 0,
+    }),
     storedCreators(supabase, id),
     brandNames(supabase, id),
     mondayChoice(supabase, id, organizationId),
@@ -302,17 +321,17 @@ export async function getCreators(brandId: string): Promise<CreatorsPage> {
     entry.ranked += g.ranked;
     perChannel.set(g.channel, entry);
   }
-  const stats = await statsOf(
-    supabase,
-    id,
-    Object.fromEntries([
-      ...listed.map((g) => [g.key, g.urlIds] as const),
-      ...[...perChannel].map(([channel, { ids }]) => [`=${channel}`, ids] as const),
-    ]),
-    from,
-    shiftDay(day, 1),
-    false,
-  );
+  const counted = Object.fromEntries([
+    ...listed.map((g) => [g.key, g.urlIds] as const),
+    ...[...perChannel].map(([channel, { ids }]) => [`=${channel}`, ids] as const),
+  ]);
+  const stats = await cachedVisibilityRead({
+    read: 'creatorStats',
+    brandId: id,
+    key: [counted, day],
+    compute: async () =>
+      statsOf((await dbClient()) as Client, id, counted, from, shiftDay(day, 1), false),
+  });
 
   const hasHistory = rows.some((row) => Number(row.previous) > 0);
   const row = (g: CreatorGroup): CreatorRow => {

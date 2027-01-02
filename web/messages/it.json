@@ -35878,6 +35878,7 @@
       "mcp": "Come si usa Ansvisor in ChatGPT o Claude?",
       "settings": "Chi vede cosa, e cosa è collegato?",
       "setup": "Cosa collegare e compilare per ottenere il massimo da Ansvisor?",
+      "team": "Impostazioni che facilitano il lavoro insieme. Sono tutte facoltative.",
       "influencers": "Con chi dovresti collaborare?"
     },
     "rows": {
@@ -36050,7 +36051,9 @@
         "add": "Aggiungi",
         "invite": "Invita",
         "run": "Avvia",
-        "choose": "Scegli"
+        "choose": "Scegli",
+        "set": "Imposta",
+        "turnOn": "Attiva"
       },
       "steps": {
         "snippet": {
@@ -36068,10 +36071,6 @@
         "feed": {
           "title": "Aggiungi il tuo catalogo prodotti",
           "gain": "I prompt di acquisto vengono dalle tue categorie e dai tuoi prodotti."
-        },
-        "team": {
-          "title": "Invita i tuoi colleghi",
-          "gain": "Chi scrive, pubblica e crea report vede gli stessi dati. Scegli tu il ruolo di ognuno."
         },
         "keywords": {
           "title": "Aggiungi le tue parole chiave Google",
@@ -36096,6 +36095,52 @@
         "alerts": {
           "title": "Scegli i tuoi avvisi",
           "gain": "Scopri i grandi cambiamenti via e-mail o in Slack."
+        }
+      }
+    },
+    "team": {
+      "title": "Per il tuo team",
+      "progress": "{done} di {total} completati",
+      "steps": {
+        "invite": {
+          "title": "Invita i tuoi colleghi",
+          "gain": "Scrivi l’indirizzo e scegli un ruolo: chi modifica e chi guarda soltanto."
+        },
+        "menu": {
+          "title": "Imposta l’accesso al menu per ruolo",
+          "gain": "Ogni ruolo vede solo le sezioni che gli servono."
+        },
+        "roles": {
+          "title": "Crea i tuoi ruoli",
+          "gain": "Componi un ruolo con singoli permessi se quelli pronti non bastano."
+        },
+        "brands": {
+          "title": "Scegli l’accesso ai brand",
+          "gain": "Ognuno vede solo i brand su cui lavora."
+        },
+        "slack": {
+          "title": "Collega Slack",
+          "gain": "I riepiloghi giornalieri e gli avvisi arrivano nel canale del team."
+        },
+        "emails": {
+          "title": "Scegli le tue notifiche e-mail",
+          "gain": "Decidi quali riepiloghi e avvisi ricevere."
+        },
+        "chat": {
+          "title": "Scegli cosa può fare la chat",
+          "gain": "Decidi cosa la chat chiede prima e cosa non fa mai."
+        },
+        "twoFactor": {
+          "title": "Attiva l’accesso a due fattori",
+          "gain": "Nessuno entra nel tuo account solo con la password."
+        },
+        "sso": {
+          "title": "Configura l’accesso con account aziendale (SSO)",
+          "gain": "Il tuo team accede con l’account aziendale."
+        },
+        "ip": {
+          "title": "Limita l’accesso per indirizzo IP",
+          "gain": "Ansvisor si apre solo dagli indirizzi che consenti."
         }
       }
     },
@@ -39012,7 +39057,8 @@
       "bad": "Nessun autore né data nella pagina"
     },
     "more": "Altro {count}",
-    "fine": "Va bene così"
+    "fine": "Va bene così",
+    "team": "Impostazioni per il tuo team"
   },
   "onboardingGuide": {
     "progress": "{n} di {total}",

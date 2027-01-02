@@ -6,7 +6,13 @@ import { getNotificationPreferences } from '@/lib/actions/notification-preferenc
 import { readBrandIntegrations } from '@/lib/brand-integrations';
 import { contentRulesOf } from '@/lib/content/content-rules';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
-import type { GuideSetupKey, GuideSetupState } from '@/lib/guide-setup';
+import { DEFAULT_CHAT_SETTINGS } from '@/lib/chat/precedence';
+import type {
+  GuideSetupKey,
+  GuideSetupState,
+  GuideTeamKey,
+  GuideTeamState,
+} from '@/lib/guide-setup';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -25,12 +31,23 @@ const some = (reply: { count: number | null; error: { message: string } | null }
   return (reply.count ?? 0) > over;
 };
 
+const hasSlack = (supabase: SupabaseClient, brandId: string) =>
+  part(
+    () =>
+      readBrandIntegrations(supabase, brandId).then(
+        (found) => found.get('slack')?.connected === true,
+      ),
+    'Slack',
+  );
+
+/** Whether the person saved which e-mails they get. */
+const hasOwnChoices = () =>
+  part(() => getNotificationPreferences().then((p) => p.saved), 'the notifications');
+
 /**
  * What of the Guide's "Recommended setup" the brand already has; null for a
  * brand the person can't see. Only yes or no comes back. The person's own
- * client reads the brand (RLS), so its workspace is one they belong to: the
- * service role counts only that workspace's people and invitations, which
- * nobody else's row shows.
+ * client reads it all (RLS).
  */
 export async function getGuideSetup(brandId: string): Promise<GuideSetupState | null> {
   // Untyped: some of these tables aren't in the generated types.
@@ -50,29 +67,7 @@ export async function getGuideSetup(brandId: string): Promise<GuideSetupState | 
   const org = brand.data.organization_id as string;
   const rules = contentRulesOf(brand.data.content_rules);
 
-  const [members, invited, keywords, cms, bots, slack, choices, plan] = await Promise.all([
-    part(
-      async () =>
-        some(
-          await supabaseAdmin
-            .from('profiles')
-            .select('id', { count: 'exact', head: true })
-            .eq('organization_id', org),
-          1,
-        ),
-      'the team',
-    ),
-    part(
-      async () =>
-        some(
-          await supabaseAdmin
-            .from('invitations')
-            .select('id', { count: 'exact', head: true })
-            .eq('organization_id', org)
-            .eq('status', 'pending'),
-        ),
-      'the invitations',
-    ),
+  const [keywords, cms, bots, slack, choices, plan] = await Promise.all([
     part(
       async () =>
         some(
@@ -107,14 +102,8 @@ export async function getGuideSetup(brandId: string): Promise<GuideSetupState | 
         ),
       'the bot logs',
     ),
-    part(
-      () =>
-        readBrandIntegrations(supabase, brandId).then(
-          (found) => found.get('slack')?.connected === true,
-        ),
-      'Slack',
-    ),
-    part(() => getNotificationPreferences().then((p) => p.saved), 'the notifications'),
+    hasSlack(supabase, brandId),
+    hasOwnChoices(),
     getOrgPlan(org).catch(() => null),
   ]);
 
@@ -123,7 +112,6 @@ export async function getGuideSetup(brandId: string): Promise<GuideSetupState | 
     gsc: facts.gsc,
     ga: facts.ga,
     feed: facts.catalogSynced,
-    team: members || invited,
     keywords,
     rules:
       rules.bannedPhrases.length + rules.blockedDomains.length + rules.allowedDomains.length > 0,
@@ -137,4 +125,101 @@ export async function getGuideSetup(brandId: string): Promise<GuideSetupState | 
     // Starter and the trial have no bot report (plan-limits' maxBotEventsPerMonth).
     locked: plan?.limits.maxBotEventsPerMonth === 0 ? ['bots'] : [],
   };
+}
+
+/**
+ * What of the Guide's "For your team" is set; null for anyone but an Admin of
+ * the brand's workspace. Only yes or no comes back. The service role reads
+ * one workspace, the Admin's own from their profile, never one from the page.
+ * E-mails and two-factor are the Admin's own.
+ */
+export async function getGuideTeam(brandId: string): Promise<GuideTeamState | null> {
+  // Untyped: some of these tables aren't in the generated types.
+  const supabase = (await createClient()) as unknown as SupabaseClient;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const [me, brand] = await Promise.all([
+    supabase.from('profiles').select('role, organization_id').eq('id', user.id).maybeSingle(),
+    supabase.from('brands').select('organization_id').eq('id', brandId).maybeSingle(),
+  ]);
+  const org = me.data?.organization_id as string | undefined;
+  if (!org || me.data?.role !== 'admin' || brand.data?.organization_id !== org) return null;
+
+  const admin = supabaseAdmin as unknown as SupabaseClient;
+  const rows = (table: string) =>
+    admin
+      .from(table)
+      .select('organization_id', { count: 'exact', head: true })
+      .eq('organization_id', org);
+  const waiting = () => rows('invitations').eq('status', 'pending');
+  const both = async (...reads: PromiseLike<boolean>[]) => (await Promise.all(reads)).some(Boolean);
+
+  const [invite, menu, roles, brands, slack, emails, chat, sso, ip] = await Promise.all([
+    part(
+      () =>
+        both(
+          rows('profiles').then((r) => some(r, 1)),
+          waiting().then((r) => some(r)),
+        ),
+      'the team',
+    ),
+    part(async () => some(await rows('organization_menu_roles')), 'the menus'),
+    part(async () => some(await rows('custom_roles')), 'the roles'),
+    part(
+      () =>
+        both(
+          rows('profiles')
+            .eq('brand_scope', 'selected')
+            .then((r) => some(r)),
+          waiting()
+            .eq('brand_scope', 'selected')
+            .then((r) => some(r)),
+        ),
+      'the brands shared',
+    ),
+    hasSlack(supabase, brandId),
+    hasOwnChoices(),
+    part(async () => {
+      const { data, error } = await admin
+        .from('chat_settings')
+        .select('tool_policies, full_auto_for_members, dont_ask_again, manager_execute_off')
+        .eq('organization_id', org)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      // A row is there for other choices too: only what Chat may do counts.
+      return (
+        !!data &&
+        (Object.keys(data.tool_policies ?? {}).length > 0 ||
+          (data.manager_execute_off ?? []).length > 0 ||
+          data.full_auto_for_members !== DEFAULT_CHAT_SETTINGS.fullAutoForMembers ||
+          data.dont_ask_again !== DEFAULT_CHAT_SETTINGS.dontAskAgain)
+      );
+    }, "Chat's settings"),
+    part(async () => some(await rows('sso_connections')), 'company sign-in'),
+    part(async () => {
+      const { data, error } = await admin
+        .from('organizations')
+        .select('ip_allowlist_enabled')
+        .eq('id', org)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return data?.ip_allowlist_enabled === true;
+    }, 'the IP allowlist'),
+  ]);
+
+  const state: Record<GuideTeamKey, boolean> = {
+    invite,
+    menu,
+    roles,
+    brands,
+    slack,
+    emails,
+    chat,
+    twoFactor: (user.factors ?? []).some((factor) => factor.status === 'verified'),
+    sso,
+    ip,
+  };
+  return { done: (Object.keys(state) as GuideTeamKey[]).filter((key) => state[key]), locked: [] };
 }

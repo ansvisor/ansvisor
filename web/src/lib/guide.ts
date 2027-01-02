@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Briefcase, ListChecks, Plug, Settings } from 'lucide-react';
+import { Briefcase, ListChecks, Plug, Settings, Users } from 'lucide-react';
 import type { NavChild, NavGroup, NavItem } from '@/config/dashboard';
 import type { Feature } from '@/config/plans';
 import type { PaletteGates } from '@/lib/command-palette';
@@ -21,6 +21,7 @@ import { PORTFOLIO_PATH } from '@/lib/portfolio';
 
 export type GuideAreaId =
   | 'setup'
+  | 'team'
   | 'chat'
   | 'portfolio'
   | 'insights'
@@ -59,7 +60,7 @@ export interface GuideArea {
   /** The menu heading it is under: a key of `nav`, null for none. */
   group: 'analytics' | 'execution' | 'more' | null;
   icon: ComponentType<{ className?: string }>;
-  /** Null for MCP, which opens a window rather than a page, and for the setup, read here. */
+  /** Null for MCP, which opens a window rather than a page, and for the setup lists, read here. */
   href: string | null;
   rows: GuideRow[];
   /** Its guide on the documentation site. */
@@ -156,6 +157,16 @@ export const GUIDE_SETUP_AREA: GuideArea = {
   label: 'guide.setup.title',
   group: null,
   icon: ListChecks,
+  href: null,
+  rows: [],
+};
+
+/** "For your team", under it, for Admins (lib/guide-setup.ts). */
+export const GUIDE_TEAM_AREA: GuideArea = {
+  id: 'team',
+  label: 'guide.team.title',
+  group: null,
+  icon: Users,
   href: null,
   rows: [],
 };

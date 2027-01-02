@@ -35872,6 +35872,7 @@
       "mcp": "Jak używać Ansvisor w ChatGPT lub Claude?",
       "settings": "Kto co widzi i co jest połączone?",
       "setup": "Co połączyć i uzupełnić, żeby jak najlepiej korzystać z Ansvisor?",
+      "team": "Ustawienia, które ułatwiają wspólną pracę. Wszystkie są opcjonalne.",
       "influencers": "Z kim warto współpracować?"
     },
     "rows": {
@@ -36044,7 +36045,9 @@
         "add": "Dodaj",
         "invite": "Zaproś",
         "run": "Uruchom",
-        "choose": "Wybierz"
+        "choose": "Wybierz",
+        "set": "Ustaw",
+        "turnOn": "Włącz"
       },
       "steps": {
         "snippet": {
@@ -36062,10 +36065,6 @@
         "feed": {
           "title": "Dodaj katalog produktów",
           "gain": "Prompty zakupowe powstają z Twoich własnych kategorii i produktów."
-        },
-        "team": {
-          "title": "Zaproś zespół",
-          "gain": "Osoby, które piszą, publikują i raportują, widzą te same dane. Ty wybierasz rolę każdej z nich."
         },
         "keywords": {
           "title": "Dodaj swoje słowa kluczowe z Google",
@@ -36090,6 +36089,52 @@
         "alerts": {
           "title": "Wybierz powiadomienia",
           "gain": "Dowiaduj się o dużych zmianach e-mailem lub na Slacku."
+        }
+      }
+    },
+    "team": {
+      "title": "Dla Twojego zespołu",
+      "progress": "Gotowe: {done} z {total}",
+      "steps": {
+        "invite": {
+          "title": "Zaproś zespół",
+          "gain": "Wpisz adres i wybierz rolę: kto edytuje, a kto tylko ogląda."
+        },
+        "menu": {
+          "title": "Ustaw dostęp do menu według ról",
+          "gain": "Każda rola widzi tylko potrzebne sekcje."
+        },
+        "roles": {
+          "title": "Utwórz własne role",
+          "gain": "Złóż rolę z pojedynczych uprawnień, jeśli gotowe nie pasują."
+        },
+        "brands": {
+          "title": "Wybierz dostęp do marek",
+          "gain": "Każdy widzi tylko marki, nad którymi pracuje."
+        },
+        "slack": {
+          "title": "Połącz Slacka",
+          "gain": "Codzienne podsumowania i alerty trafiają na kanał zespołu."
+        },
+        "emails": {
+          "title": "Wybierz powiadomienia e-mail",
+          "gain": "Zdecyduj, które podsumowania i alerty dostajesz."
+        },
+        "chat": {
+          "title": "Wybierz, co może robić czat",
+          "gain": "Zdecyduj, o co czat najpierw pyta, a czego nigdy nie robi."
+        },
+        "twoFactor": {
+          "title": "Włącz logowanie dwuetapowe",
+          "gain": "Nikt nie wejdzie na Twoje konto z samym hasłem."
+        },
+        "sso": {
+          "title": "Skonfiguruj logowanie kontem firmowym (SSO)",
+          "gain": "Zespół loguje się kontem firmowym."
+        },
+        "ip": {
+          "title": "Ogranicz logowanie według adresu IP",
+          "gain": "Ansvisor otwiera się tylko z dozwolonych adresów."
         }
       }
     },
@@ -39006,7 +39051,8 @@
       "bad": "Na stronie nie ma autora ani daty"
     },
     "more": "Więcej {count}",
-    "fine": "Jest dobrze"
+    "fine": "Jest dobrze",
+    "team": "Ustawienia dla zespołu"
   },
   "onboardingGuide": {
     "progress": "{n} z {total}",
