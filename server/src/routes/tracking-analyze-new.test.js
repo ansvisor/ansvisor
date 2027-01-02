@@ -14,19 +14,30 @@ const assertBrandAccess = vi.fn();
 
 let inSizes = [];
 let failTable = null;
-// Answers the brand's prompts have, each with the day it came: the
-// prompt_results read returns those on or after its `gte` day, if any.
+// Answers the brand's prompts have, each with the day it came: a prompt's read
+// embeds those on or after its `gte` day, if any, up to its `limit`.
 let answers = [];
 let resultsSince = [];
+// How many of a prompt's answers each read may bring.
+let answersRead = [];
 
 function builder(table) {
   const filters = {};
   let since = null;
+  let embeds = false;
+  let embedded = Infinity;
   const chain = {
-    select: () => chain,
+    select: (columns) => {
+      embeds = table === 'prompts' && /prompt_results\(/.test(columns ?? '');
+      return chain;
+    },
+    limit: (n, { referencedTable } = {}) => {
+      if (referencedTable === 'prompt_results') embedded = n;
+      return chain;
+    },
     eq: () => chain,
     gte: (column, value) => {
-      if (table === 'prompt_results' && column === 'created_at') {
+      if (embeds && column === 'prompt_results.created_at') {
         since = value;
         resultsSince.push(value);
       }
@@ -45,17 +56,23 @@ function builder(table) {
       return { data: null, error: null };
     },
     then: (resolve) => {
-      if (table === failTable) return resolve({ data: null, error: new Error('URI too long') });
+      if (table === failTable || (embeds && failTable === 'prompt_results'))
+        return resolve({ data: null, error: new Error('URI too long') });
       if (table === 'prompt_sets') return resolve({ data: [{ id: 'set-1' }], error: null });
       if (table === 'prompts') {
-        return resolve({ data: (filters.id ?? []).map((id) => ({ id })), error: null });
+        // By default no prompt has results yet: every imported prompt is new.
+        const rows = (filters.id ?? []).map((id) => {
+          if (!embeds) return { id };
+          answersRead.push(embedded);
+          const own = answers.filter((a) => a.promptId === id && (!since || a.at >= since));
+          return {
+            id,
+            prompt_results: own.slice(0, embedded).map((_, i) => ({ id: `${id}-${i}` })),
+          };
+        });
+        return resolve({ data: rows, error: null });
       }
-      // By default no prompt has results yet: every imported prompt is new.
-      const asked = new Set(filters.prompt_id ?? []);
-      const rows = answers
-        .filter((a) => asked.has(a.promptId) && (!since || a.at >= since))
-        .map((a) => ({ prompt_id: a.promptId }));
-      return resolve({ data: rows, error: null });
+      return resolve({ data: [], error: null });
     },
   };
   return chain;
@@ -149,6 +166,20 @@ describe('POST /analyze-new', () => {
     const idFilters = inSizes.filter((f) => f.column !== 'prompt_set_id');
     expect(idFilters.length).toBeGreaterThanOrEqual(20);
     expect(Math.max(...idFilters.map((f) => f.size))).toBeLessThanOrEqual(100);
+  });
+
+  it('reads one answer a prompt, so many answers never push a prompt out of the read', async () => {
+    answersRead = [];
+    answers = ids
+      .slice(0, 100)
+      .flatMap((promptId) =>
+        Array.from({ length: 30 }, () => ({ promptId, at: '2026-12-01T00:00:00.000Z' })),
+      );
+
+    const res = await analyzeNew({ brandId: 'b1', promptIds: ids.slice(0, 101) });
+
+    expect(res.body).toMatchObject({ newCount: 1 });
+    expect(new Set(answersRead)).toEqual(new Set([1]));
   });
 
   it('fails instead of reporting nothing new when a lookup errors', async () => {

@@ -162,7 +162,7 @@ describe('a brand with more than 1,000 active prompts', () => {
 
     expect(res.body.count).toBe(PROMPT_COUNT);
     expect(res.body.prompts).toHaveLength(PROMPT_COUNT);
-    const idFilters = inSizes.filter((f) => f.column === 'prompt_id');
+    const idFilters = inSizes.filter((f) => f.column === 'id');
     expect(idFilters.length).toBeGreaterThan(0);
     expect(Math.max(...idFilters.map((f) => f.size))).toBeLessThanOrEqual(100);
   });
