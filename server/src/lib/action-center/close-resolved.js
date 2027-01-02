@@ -6,6 +6,9 @@
  * list filled up with problems that no longer exist. Each night an action
  * the engine opened, that is still New and that nobody touched, is closed
  * once the last of its signals has been resolved for closeResolvedAfterDays.
+ * A signal a newer open action has taken over (signals.action_id) doesn't
+ * keep it either: the problem is worked on there, and the older action only
+ * said it had nothing left behind it.
  *
  * It is stored as the nightly pass's other closing is (`replaced`, 00563):
  * dismissed, with a reason of its own, `signals_resolved` (00754), and a
@@ -58,6 +61,9 @@ const ENGINE_EVENTS = [
 /** Task statuses the engine itself leaves behind; `completed` only by its own run. */
 const UNTOUCHED_TASKS = new Set(['todo', 'failed', 'waiting_approval']);
 
+/** An action in one of these can take a signal over. */
+const ACTIVE_STATUSES = ['new', 'in_progress', 'on_hold'];
+
 const isOpen = (signal) => signal.status === 'new' || signal.status === 'acknowledged';
 
 /** Where a signal's subject may stand under another kind: `topic_drop:<id>` and its group. */
@@ -75,28 +81,36 @@ function relativeKeys(signal) {
  * When the last of an action's signals resolved (ms), or null while its
  * problem isn't known to be over: a signal is open, none resolved (a person
  * dismissed them all), or one turned into another kind of the same subject
- * (`supersededBy`) that is still open or can't be found.
+ * (`supersededBy`) that is still open or can't be found. An open signal
+ * another open action has taken over counts as over from the day that action
+ * was opened.
  *
  * @param {object[]} signals - every signal linked to the action
  * @param {Map<string, object>} relatives - the brand's signals by dedup key
+ * @param {(signal: object) => string | null} movedAt - when the other open
+ *   action holding a signal was opened, null when none does
  * @returns {number | null}
  */
-export function resolvedAt(signals, relatives = new Map()) {
-  if (signals.some(isOpen)) return null;
+export function resolvedAt(signals, relatives = new Map(), movedAt = () => null) {
+  const holds = (signal) => isOpen(signal) && !movedAt(signal);
+  const moved = (signal) => isOpen(signal) && movedAt(signal);
+  if (signals.some(holds)) return null;
   const resolved = signals.filter((signal) => signal.status === 'resolved');
-  if (!resolved.length) return null;
-  const ends = [...resolved];
+  const ends = [...resolved, ...signals.filter(moved)];
+  if (!ends.length) return null;
   for (const signal of resolved) {
     if (!signal.superseded_by) continue;
     const found = relativeKeys(signal)
       .map((key) => relatives.get(key))
       .filter(Boolean);
-    if (!found.some((other) => other.kind === signal.superseded_by) || found.some(isOpen)) {
+    if (!found.some((other) => other.kind === signal.superseded_by) || found.some(holds)) {
       return null;
     }
-    ends.push(...found.filter((other) => other.status === 'resolved'));
+    ends.push(...found.filter((other) => other.status === 'resolved' || moved(other)));
   }
-  const times = ends.map((signal) => Date.parse(signal.resolved_at ?? signal.updated_at ?? ''));
+  const times = ends.map((signal) =>
+    Date.parse(isOpen(signal) ? movedAt(signal) : (signal.resolved_at ?? signal.updated_at ?? '')),
+  );
   return times.some(Number.isNaN) ? null : Math.max(...times);
 }
 
@@ -141,7 +155,7 @@ async function quietlyResolved(brandId, ids, cutoff) {
     supabaseAdmin
       .from('action_signals')
       .select(
-        'action_id, signal_id, signals!inner(id, kind, status, dedup_key, resolved_at, updated_at, superseded_by:payload->>supersededBy)',
+        'action_id, signal_id, signals!inner(id, kind, status, action_id, dedup_key, resolved_at, updated_at, superseded_by:payload->>supersededBy)',
       )
       .in('action_id', chunk)
       .order('action_id')
@@ -151,9 +165,7 @@ async function quietlyResolved(brandId, ids, cutoff) {
   for (const link of links) {
     byAction.set(link.action_id, [...(byAction.get(link.action_id) ?? []), link.signals]);
   }
-  const closed = [...byAction].filter(([, signals]) => !signals.some(isOpen));
-
-  const keys = closed.flatMap(([, signals]) =>
+  const keys = [...byAction].flatMap(([, signals]) =>
     signals.filter((signal) => signal.superseded_by).flatMap(relativeKeys),
   );
   const relatives = await readAll(
@@ -161,7 +173,7 @@ async function quietlyResolved(brandId, ids, cutoff) {
     (chunk) =>
       supabaseAdmin
         .from('signals')
-        .select('id, kind, status, dedup_key, resolved_at, updated_at')
+        .select('id, kind, status, action_id, dedup_key, resolved_at, updated_at')
         .eq('brand_id', brandId)
         .in('dedup_key', chunk)
         .order('id'),
@@ -169,9 +181,28 @@ async function quietlyResolved(brandId, ids, cutoff) {
   );
   const byKey = new Map(relatives.map((signal) => [signal.dedup_key, signal]));
 
-  return closed
-    .filter(([, signals]) => {
-      const at = resolvedAt(signals, byKey);
+  // The open actions that hold an open signal now.
+  const holders = await readAll(
+    [...links.map((link) => link.signals), ...relatives]
+      .filter((signal) => isOpen(signal) && signal.action_id)
+      .map((signal) => signal.action_id),
+    (chunk) =>
+      supabaseAdmin
+        .from('actions')
+        .select('id, created_at')
+        .eq('brand_id', brandId)
+        .in('status', ACTIVE_STATUSES)
+        .is('deleted_at', null)
+        .in('id', chunk)
+        .order('id'),
+  );
+  const openedAt = new Map(holders.map((row) => [row.id, row.created_at]));
+
+  return [...byAction]
+    .filter(([actionId, signals]) => {
+      const movedAt = (signal) =>
+        signal.action_id === actionId ? null : (openedAt.get(signal.action_id) ?? null);
+      const at = resolvedAt(signals, byKey, movedAt);
       return at !== null && at <= cutoff;
     })
     .map(([id]) => id);
