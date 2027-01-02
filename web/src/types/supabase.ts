@@ -11255,6 +11255,45 @@ export type Database = {
           },
         ]
       }
+      tracking_pauses: {
+        Row: {
+          brand_id: string
+          id: number
+          paused_at: string
+          prompt_id: string | null
+          resumed_at: string | null
+        }
+        Insert: {
+          brand_id: string
+          id?: never
+          paused_at: string
+          prompt_id?: string | null
+          resumed_at?: string | null
+        }
+        Update: {
+          brand_id?: string
+          id?: never
+          paused_at?: string
+          prompt_id?: string | null
+          resumed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracking_pauses_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tracking_pauses_prompt_id_fkey"
+            columns: ["prompt_id"]
+            isOneToOne: false
+            referencedRelation: "prompts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tracking_runs: {
         Row: {
           brand_id: string

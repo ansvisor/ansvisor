@@ -12,6 +12,8 @@ export const SKIPPED = {
   cloro_pending_tasks: "Tracking's queue of scraper tasks: a demo brand is never tracked.",
   tracking_cell_misses:
     "Tracking's empty answer cells, kept for the same-day catch-up (00692): a demo brand is never tracked.",
+  tracking_pauses:
+    'When a prompt or the brand was paused (00844), written by triggers on both: nothing to build.',
   answer_exports:
     'Answer exports (00633): files a person asks for; a demo brand starts none (its writes are refused).',
   jobs: 'The tracking and content job queue: no job runs for a demo brand.',
